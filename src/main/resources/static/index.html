@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión de Medicamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --miku-cyan:#39c5bb;
+      --miku-cyan-bright:#4ef7e9;
+      --miku-glow:#00f5ff;
+      --bg-dark:#121212;
+      --panel:#0a0f10;
+      --panel-alpha:rgba(10,15,16,0.6);
+      --text:#ffffff;
+      --text-soft:#cfeff0;
+      --border:#1f3f3e;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      font-family:'Quicksand',sans-serif;
+      margin:0;
+      min-height:100vh;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 10%, rgba(57,197,187,0.18), transparent 60%),
+        radial-gradient(1000px 500px at 90% 90%, rgba(78,247,233,0.12), transparent 60%),
+        linear-gradient(135deg, var(--miku-cyan), var(--bg-dark));
+      animation: bgPulse 8s ease-in-out infinite alternate;
+      padding:28px 20px;
+    }
+    @keyframes bgPulse{
+      0%{ filter:saturate(1) brightness(1); }
+      100%{ filter:saturate(1.15) brightness(1.06); }
+    }
+    header{
+      text-align:center;
+      margin-bottom:22px;
+    }
+    h1{
+      margin:0 0 8px;
+      font-size:32px;
+      letter-spacing:0.4px;
+      text-shadow: 0 0 10px var(--miku-cyan);
+    }
+    .subtitle{
+      font-size:14px;
+      color:var(--text-soft);
+    }
+    .grid{
+      max-width:1040px;
+      margin:22px auto 0;
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:24px;
+      align-items:start;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(12,18,20,0.75), rgba(8,12,14,0.55));
+      border:1px solid var(--border);
+      border-radius:14px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(57,197,187,0.25);
+      overflow:hidden;
+    }
+    .card-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 16px;
+      background:linear-gradient(180deg, var(--miku-cyan), var(--miku-cyan-bright));
+      color:#0b2b2a;
+      font-weight:600;
+      text-shadow: 0 0 6px #ffffffaa;
+    }
+    .status{ font-size:12px; }
+    form{
+      padding:18px;
+      animation: floatIn 0.5s ease-out;
+    }
+    @keyframes floatIn{
+      from{ transform:translateY(12px); opacity:0; }
+      to{ transform:translateY(0); opacity:1; }
+    }
+    label{
+      display:block;
+      margin-bottom:6px;
+      font-weight:600;
+      color:#dff;
+    }
+    input{
+      width:100%;
+      padding:10px 12px;
+      margin-bottom:12px;
+      border-radius:8px;
+      border:1px solid #e8ffff;
+      outline:none;
+      background:#f7ffff;
+      color:#0b2b2a;
+      transition:border-color 0.2s, box-shadow 0.2s;
+    }
+    input:focus{
+      border-color: var(--miku-cyan);
+      box-shadow: 0 0 0 3px rgba(57,197,187,0.25);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    button{
+      width:100%;
+      padding:12px;
+      border:none;
+      border-radius:10px;
+      background:linear-gradient(180deg, var(--miku-cyan), var(--miku-cyan-bright));
+      color:#0b2b2a;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow: 0 0 16px rgba(78,247,233,0.35);
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
+    }
+    button:hover{ transform: translateY(-1px); filter: brightness(1.04); }
+    button:active{ transform: translateY(0); filter: brightness(0.98); }
+    button:disabled{ opacity:0.75; cursor:not-allowed; }
+    .table-wrap{ padding:12px 16px 16px; }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      background: var(--panel-alpha);
+      border:1px solid var(--border);
+      border-radius:10px;
+      overflow:hidden;
+    }
+    thead th{
+      background: rgba(57,197,187,0.25);
+      color:#dff;
+      font-weight:700;
+      padding:12px;
+      text-align:left;
+      border-bottom:1px solid var(--border);
+    }
+    tbody td{
+      padding:12px;
+      border-bottom:1px solid rgba(57,197,187,0.22);
+    }
+    tbody tr{
+      transition: background 0.2s;
+    }
+    tbody tr:hover{
+      background: rgba(57,197,187,0.10);
+    }
+    .row-new{
+      animation: glowRow 1.4s ease;
+    }
+    @keyframes glowRow{
+      0%{ box-shadow: inset 0 0 0 rgba(0,0,0,0); }
+      40%{ box-shadow: inset 0 0 24px rgba(78,247,233,0.30); }
+      100%{ box-shadow: inset 0 0 0 rgba(0,0,0,0); }
+    }
+    .toast{
+      position:fixed;
+      right:16px; bottom:16px;
+      padding:10px 14px;
+      border-radius:10px;
+      background: rgba(10,15,16,0.85);
+      color:#bffaf6;
+      box-shadow: 0 0 16px rgba(0,245,255,0.45);
+      backdrop-filter: blur(8px);
+      font-size:14px;
+      opacity:0; transform: translateY(8px);
+      pointer-events:none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .toast.show{ opacity:1; transform: translateY(0); }
+    .toast.error{ color:#ffd7e5; box-shadow: 0 0 16px rgba(255,122,162,0.55); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💙 Gestión de Medicamentos 💙</h1>
+    <div class="subtitle">Frontend estático consumiendo API Spring Boot en <code>/api/medicamentos</code></div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-header">
+        <span>Agregar medicamento</span>
+        <span class="status" id="statusForm">Listo</span>
+      </div>
+      <form id="formMedicamento" autocomplete="off">
+        <label for="clave">Clave</label>
+        <input type="text" id="clave" placeholder="Ej. MK-001" required>
+
+        <label for="nombre">Nombre del medicamento</label>
+        <input type="text" id="nombre" placeholder="Ej. Paracetamol 500mg" required>
+
+        <div class="row">
+          <div>
+            <label for="precio">Precio</label>
+            <input type="number" id="precio" placeholder="Ej. 35.50" step="0.01" min="0" required>
+          </div>
+          <div>
+            <label for="existencias">Existencias</label>
+            <input type="number" id="existencias" placeholder="Ej. 20" min="0" required>
+          </div>
+        </div>
+
+        <button id="btnAgregar" type="submit">🎧 Agregar medicamento</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span>Inventario</span>
+        <span class="status" id="status">Cargando...</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Clave</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Existencias</th>
+            </tr>
+          </thead>
+          <tbody id="tablaMedicamentos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast">Medicamento agregado</div>
+  <script>
+    const form = document.getElementById("formMedicamento");
+    const btnAgregar = document.getElementById("btnAgregar");
+    const statusForm = document.getElementById("statusForm");
+    const tabla = document.getElementById("tablaMedicamentos");
+    const statusEl = document.getElementById("status");
+    const toastEl = document.getElementById("toast");
+    function showToast(msg, isError=false){
+      toastEl.textContent = msg;
+      toastEl.classList.toggle("error", isError);
+      toastEl.classList.add("show");
+      setTimeout(()=> toastEl.classList.remove("show"), 2200);
+    }
+    function formatMoney(value){
+      const n = Number.isFinite(value) ? value : 0;
+      return `$${n.toFixed(2)}`;
+    }
+    async function cargarMedicamentos(){
+      try{
+        statusEl.textContent = "Cargando...";
+        const res = await fetch("/api/medicamentos");
+        if(!res.ok) throw new Error("No se pudo cargar el inventario");
+        const data = await res.json();
+        tabla.innerHTML = "";
+        data.forEach(m=>{
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${m.clave ?? ""}</td>
+            <td>${m.nombre ?? ""}</td>
+            <td>${formatMoney(m.precio)}</td>
+            <td>${Number.isFinite(m.existencias) ? m.existencias : 0}</td>
+          `;
+          tabla.appendChild(tr);
+        });
+        statusEl.textContent = `Total: ${data.length}`;
+      }catch(err){
+        statusEl.textContent = "Error al cargar";
+        showToast(err.message, true);
+      }
+    }
+    form.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const medicamento = {
+        clave: document.getElementById("clave").value.trim(),
+        nombre: document.getElementById("nombre").value.trim(),
+        precio: parseFloat(document.getElementById("precio").value),
+        existencias: parseInt(document.getElementById("existencias").value, 10)
+      };
+      if(!medicamento.clave || !medicamento.nombre || !Number.isFinite(medicamento.precio) || !Number.isInteger(medicamento.existencias)){
+        showToast("Verifica clave, nombre, precio y existencias", true);
+        return;
+      }
+      try{
+        btnAgregar.disabled = true;
+        statusForm.textContent = "Enviando...";
+        const res = await fetch("/api/medicamentos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(medicamento)
+        });
+        if(!res.ok){
+          showToast(`Error ${res.status} al agregar`, true);
+          btnAgregar.disabled = false;
+          statusForm.textContent = "Listo";
+          return;
+        }
+        const creado = await res.json();
+        const tr = document.createElement("tr");
+        tr.classList.add("row-new");
+        tr.innerHTML = `
+          <td>${creado.clave ?? medicamento.clave}</td>
+          <td>${creado.nombre ?? medicamento.nombre}</td>
+          <td>${formatMoney(creado.precio ?? medicamento.precio)}</td>
+          <td>${Number.isFinite(creado.existencias) ? creado.existencias : medicamento.existencias}</td>
+        `;
+        tabla.prepend(tr);
+        showToast("¡Medicamento agregado!");
+        form.reset();
+        btnAgregar.disabled = false;
+        statusForm.textContent = "Listo";
+        await cargarMedicamentos();
+      }catch(err){
+        showToast("Error de red al agregar", true);
+        btnAgregar.disabled = false;
+        statusForm.textContent = "Listo";
+      }
+    });
+    cargarMedicamentos();
+  </script>
+</body>
+</html>
